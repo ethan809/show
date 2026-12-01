@@ -1,13 +1,627 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#101b2b"><title>Home Display</title><style>
-*{box-sizing:border-box}body{margin:0;background:#101b2b;color:#fff;font:16px system-ui,Arial,sans-serif;overflow:hidden}button,input{font:inherit}button{color:inherit;border:0;cursor:pointer;background:#ffffff15;border-radius:15px;min-height:44px;padding:12px}button:active{background:#ffffff35}main{height:100vh;display:flex;flex-direction:column;padding:18px 24px;background:radial-gradient(ellipse at 80% 0%,#31516a,transparent 70%),linear-gradient(125deg,#101b2b,#172a40)}header{display:flex;justify-content:space-between;align-items:center;color:#c6d6e5;font-size:13px}header button{min-height:36px;padding:7px 13px}.hero{flex:1;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:0}.time{font-size:clamp(56px,13vw,130px);font-weight:300;letter-spacing:-5px;line-height:1}.date{font-size:clamp(14px,2.5vw,25px);color:#cbd9e6;margin-top:8px}.weather{text-align:right;min-width:140px}.temp{font-size:clamp(30px,6vw,60px);font-weight:300}.muted{color:#b9cadb;font-size:13px}.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.tile{text-align:left;display:flex;flex-direction:column;gap:5px;min-height:76px}.tile span{font-size:24px}.tile b{font-size:14px;font-weight:500}.bottom{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:12px;color:#b9cadb}.screen{position:fixed;inset:0;background:#142438;padding:18px;display:none;overflow:auto}.screen.active{display:block}.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.top h2{font-size:22px;margin:0}.panel{background:#ffffff0b;border-radius:16px;padding:15px;margin:10px 0}.actions{display:flex;gap:9px;flex-wrap:wrap}input{background:#ffffff15;color:white;border:1px solid #ffffff30;border-radius:9px;padding:10px;max-width:100%}a{color:#a8dcff}.big{font-size:clamp(40px,10vw,90px);font-weight:300;text-align:center;margin:10px}.night main{background:#080b10}.night .hero{opacity:.55}.night .tiles,.night .bottom,.night header{opacity:.25}.night .screen{background:#111923}.forecast{display:flex;gap:8px;justify-content:space-around}.forecast div{text-align:center}.forecast strong{display:block;font-size:24px;margin:6px}#shade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:99} @media(max-height:400px){main{padding:10px 16px}.tile{min-height:62px;padding:8px}.tile span{font-size:20px}.bottom{margin-top:6px}.time{font-size:clamp(48px,11vw,100px)}}
-</style></head><body><main><header><span>HOME DISPLAY</span><button onclick="show('settings')">⚙ Settings</button></header><div class="hero"><div><div class="time" id="clock">--:--</div><div class="date" id="date"></div><div class="muted" id="greeting" style="margin-top:8px"></div></div><div class="weather" onclick="show('weather')"><div id="weatherIcon" style="font-size:40px">☁</div><div class="temp" id="temp">--°</div><div id="condition">Loading weather</div><div class="muted" id="place">Wick</div></div></div><div class="tiles"><button class="tile" onclick="show('music')"><span>♫</span><b>Music</b></button><button class="tile" onclick="show('timer')"><span>◷</span><b>Timer</b></button><button class="tile" onclick="show('weather')"><span>☀</span><b>Weather</b></button><button class="tile" onclick="show('apps')"><span>▦</span><b>Apps</b></button></div><div class="bottom"><span id="status">● Ready</span><button style="min-height:30px;padding:5px 12px" onclick="toggleNight()">☾ Night mode</button></div></main>
-<section class="screen" id="weather"><div class="top"><h2>Weather</h2><button onclick="home()">✕ Home</button></div><div class="panel" id="weatherDetail">Loading forecast…</div><div class="panel forecast" id="forecast"></div><div class="muted">Weather data: Open-Meteo. Internet required.</div><button onclick="loadWeather()">Refresh</button></section>
-<section class="screen" id="music"><div class="top"><h2>Music & radio</h2><button onclick="home()">✕ Home</button></div><div class="panel"><div class="muted">Play your own audio files</div><input type="file" accept="audio/*" id="audiofile"><audio id="audio" controls style="width:100%;margin-top:12px"></audio><div id="track" class="muted"></div></div><div class="actions"><button onclick="openApp('https://open.spotify.com')">Spotify</button><button onclick="openApp('https://www.bbc.co.uk/sounds')">BBC Sounds</button><button onclick="openApp('https://music.youtube.com')">YouTube Music</button></div><p class="muted">Streaming services open their websites and may require sign-in or a supported browser.</p></section>
-<section class="screen" id="timer"><div class="top"><h2>Timer</h2><button onclick="home()">✕ Home</button></div><div class="big" id="count">05:00</div><div class="actions" style="justify-content:center"><button onclick="preset(60)">1 min</button><button onclick="preset(300)">5 min</button><button onclick="preset(600)">10 min</button><button onclick="preset(900)">15 min</button></div><div class="actions" style="justify-content:center;margin-top:12px"><button onclick="startTimer()">▶ Start</button><button onclick="pauseTimer()">Ⅱ Pause</button><button onclick="preset(300)">Reset</button></div></section>
-<section class="screen" id="apps"><div class="top"><h2>Apps</h2><button onclick="home()">✕ Home</button></div><div class="tiles" id="appTiles"></div><div class="panel"><input id="customName" placeholder="Shortcut name"><input id="customUrl" placeholder="https://example.com"><button onclick="addApp()">Add</button></div><p class="muted">Use Fully Kiosk's home button to return from external sites.</p></section>
-<section class="screen" id="settings"><div class="top"><h2>Settings</h2><button onclick="home()">✕ Home</button></div><div class="panel"><label>Weather location <input id="city" placeholder="Town or city" value="Wick"></label> <button onclick="saveCity()">Save</button><div id="cityMessage" class="muted"></div></div><div class="panel"><label>Screen dimming <input type="range" min="0" max="75" value="0" id="dim" oninput="setDim(this.value)"></label></div><div class="actions"><button onclick="toggleFormat()">12 / 24 hour clock</button><button onclick="toggleNight()">Night mode</button><button onclick="fullscreen()">Fullscreen</button></div><p class="muted">For true kiosk mode, configure this page as the Start URL in Fully Kiosk Browser.</p></section><div id="shade"></div><script>
-var store={get:function(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};var loc=store.get('location',{name:'Wick',lat:58.44,lon:-3.09}),hour12=store.get('hour12',false),night=false;function el(id){return document.getElementById(id)}function show(id){home();el(id).classList.add('active')}function home(){document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('active')})}function tick(){var d=new Date();el('clock').textContent=d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',hour12:hour12});el('date').textContent=d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});el('greeting').textContent=d.getHours()<12?'Good morning':d.getHours()<18?'Good afternoon':'Good evening';if(end){remaining=Math.max(0,Math.ceil((end-Date.now())/1000));if(!remaining){end=0;el('status').textContent='● Timer finished';beep();}}renderTimer()}setInterval(tick,500);function toggleFormat(){hour12=!hour12;store.set('hour12',hour12);tick()}function toggleNight(){night=!night;document.body.classList.toggle('night',night);home()}function setDim(v){el('shade').style.opacity=v/100;store.set('dim',Number(v))}function fullscreen(){var e=document.documentElement;if(e.requestFullscreen)e.requestFullscreen().catch(function(){});else if(e.webkitRequestFullscreen)e.webkitRequestFullscreen()}
-function describe(c){return c===0?['☀','Clear']:c<=3?['☁','Cloudy']:c<=48?['≋','Fog']:c<=67?['☂','Rain']:c<=77?['❄','Snow']:c<=86?['☂','Showers']:['⚡','Thunderstorms']}function loadWeather(){el('place').textContent=loc.name;fetch('https://api.open-meteo.com/v1/forecast?latitude='+loc.lat+'&longitude='+loc.lon+'&current=temperature_2m,weather_code,wind_speed_10m,apparent_temperature&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=4').then(function(r){if(!r.ok)throw Error();return r.json()}).then(function(j){var c=j.current,w=describe(c.weather_code);el('weatherIcon').textContent=w[0];el('condition').textContent=w[1];el('temp').textContent=Math.round(c.temperature_2m)+'°';el('weatherDetail').textContent=loc.name+' · '+w[1]+' · '+Math.round(c.temperature_2m)+'°C · Feels like '+Math.round(c.apparent_temperature)+'°C · Wind '+Math.round(c.wind_speed_10m)+' km/h';el('forecast').textContent='';j.daily.time.forEach(function(t,i){var d=document.createElement('div');var b=document.createElement('strong');d.textContent=new Date(t+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short'});b.textContent=describe(j.daily.weather_code[i])[0];d.appendChild(b);d.appendChild(document.createTextNode(Math.round(j.daily.temperature_2m_max[i])+'° / '+Math.round(j.daily.temperature_2m_min[i])+'°'));el('forecast').appendChild(d)})}).catch(function(){el('condition').textContent='Weather unavailable';el('weatherDetail').textContent='Check internet connection and try again.'})}function saveCity(){var q=el('city').value.trim();if(!q)return;el('cityMessage').textContent='Searching…';fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(q)+'&count=5&language=en').then(function(r){return r.json()}).then(function(j){if(!j.results||!j.results.length)throw Error();el('cityMessage').textContent='Choose a location: ';j.results.forEach(function(x){var b=document.createElement('button');b.textContent=x.name+', '+(x.admin1||x.country||'');b.onclick=function(){loc={name:x.name,lat:x.latitude,lon:x.longitude};store.set('location',loc);el('cityMessage').textContent='Saved '+x.name;loadWeather()};el('cityMessage').appendChild(b)})}).catch(function(){el('cityMessage').textContent='Location not found or no internet.'})}
-var remaining=300,end=0,ctx;function preset(s){end=0;remaining=s;renderTimer();el('status').textContent='● Ready'}function renderTimer(){el('count').textContent=String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0')}function startTimer(){try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();ctx.resume()}catch(e){}if(remaining>0){end=Date.now()+remaining*1000;el('status').textContent='● Timer running'}}function pauseTimer(){end=0;el('status').textContent='● Timer paused'}function beep(){if(!ctx)return;try{var o=ctx.createOscillator(),g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.frequency.value=660;g.gain.value=.2;o.start();o.stop(ctx.currentTime+1.5)}catch(e){}}
-var apps=store.get('apps',[['YouTube','https://www.youtube.com'],['Spotify','https://open.spotify.com'],['BBC News','https://www.bbc.co.uk/news'],['Google','https://www.google.com']]);function openApp(u){location.href=u}function renderApps(){el('appTiles').textContent='';apps.forEach(function(a){var b=document.createElement('button');b.className='tile';b.textContent=a[0];b.onclick=function(){openApp(a[1])};el('appTiles').appendChild(b)})}function addApp(){var n=el('customName').value.trim(),u=el('customUrl').value.trim();if(!n||!/^https?:\/\//i.test(u)){alert('Enter a name and an http or https URL');return}apps.push([n,u]);store.set('apps',apps);renderApps();el('customName').value='';el('customUrl').value=''}var objectUrl;el('audiofile').onchange=function(){var f=this.files[0];if(f){if(objectUrl)URL.revokeObjectURL(objectUrl);objectUrl=URL.createObjectURL(f);el('audio').src=objectUrl;el('track').textContent=f.name;el('audio').play().catch(function(){})}};el('city').value=loc.name;el('dim').value=store.get('dim',0);setDim(el('dim').value);tick();renderApps();loadWeather();setInterval(loadWeather,900000);
-</script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0d1623">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Smart Display</title>
+<style>
+:root{
+  --bg:#09111b;
+  --panel:rgba(255,255,255,.10);
+  --panel-2:rgba(255,255,255,.07);
+  --line:rgba(255,255,255,.12);
+  --text:#f3f7fb;
+  --muted:#b9c8d8;
+  --accent:#74c8ff;
+  --good:#7bffb5;
+  --warn:#ffd268;
+  --danger:#ff8c8c;
+  --shadow:0 14px 38px rgba(0,0,0,.28);
+  --radius:28px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  margin:0;
+  font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+  color:var(--text);
+  background:
+    radial-gradient(circle at 85% 0%, rgba(95,151,255,.22), transparent 28%),
+    radial-gradient(circle at 8% 8%, rgba(0,204,255,.14), transparent 18%),
+    linear-gradient(180deg,#10243d 0%,#0b1624 52%,#09111b 100%);
+  overflow:hidden;
+}
+button,input,select{font:inherit}
+button{
+  border:0;
+  cursor:pointer;
+  color:inherit;
+  background:var(--panel-2);
+  border-radius:20px;
+  min-height:44px;
+  padding:12px 16px;
+}
+button:active{transform:scale(.985)}
+a{color:#bfe7ff}
+.app-shell{
+  height:100vh;
+  padding:18px;
+  display:grid;
+  grid-template-rows:auto 1fr auto;
+  gap:14px;
+}
+.topbar,.footerbar,.glass,.mini,.app-card,.scene,.modal-card,.control-pill,.shortcut-card,.small-card,.weather-day,.timer-ring{
+  backdrop-filter: blur(18px) saturate(1.2);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+}
+.topbar,.footerbar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:12px 16px;
+  background:rgba(255,255,255,.08);
+  border:1px solid var(--line);
+  border-radius:22px;
+  box-shadow:var(--shadow);
+}
+.brand{display:flex;gap:12px;align-items:center}
+.brand-badge{
+  width:44px;height:44px;border-radius:14px;
+  display:grid;place-items:center;
+  font-size:22px;
+  background:linear-gradient(135deg,#6fc0ff,#6e78ff);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35);
+}
+.brand h1{font-size:18px;line-height:1.1;margin:0}
+.brand p{margin:2px 0 0;color:var(--muted);font-size:12px}
+.top-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.pill{
+  background:rgba(255,255,255,.09);
+  border:1px solid var(--line);
+  border-radius:999px;
+  padding:10px 14px;
+  font-size:13px;
+  color:var(--muted);
+}
+.layout{
+  min-height:0;
+  display:grid;
+  grid-template-columns:1.65fr 1fr;
+  gap:14px;
+}
+.left-col,.right-col{display:grid;gap:14px;min-height:0}
+.left-col{grid-template-rows:1.15fr .85fr}
+.right-col{grid-template-rows:1fr auto auto}
+.glass{
+  background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.06));
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+}
+.hero{
+  position:relative;
+  padding:22px;
+  display:grid;
+  grid-template-columns:1.2fr .9fr;
+  gap:16px;
+  overflow:hidden;
+}
+.hero:before{
+  content:"";
+  position:absolute;
+  inset:auto -40px -50px auto;
+  width:240px;height:240px;border-radius:50%;
+  background:radial-gradient(circle,rgba(125,211,252,.25),transparent 65%);
+}
+.hero-text{z-index:1;display:flex;flex-direction:column;justify-content:space-between;min-width:0}
+.clock{font-size:clamp(60px,10vw,124px);font-weight:300;letter-spacing:-.06em;line-height:.95;margin:0}
+.date{font-size:clamp(15px,2.6vw,25px);color:var(--muted);margin-top:8px}
+.greeting{font-size:16px;color:#deefff;margin-top:10px}
+.quick-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.control-pill{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 14px;border-radius:18px;
+  background:rgba(255,255,255,.09);border:1px solid var(--line);
+}
+.control-pill strong{font-size:14px}
+.control-pill span{font-size:18px}
+.scene{
+  position:relative;
+  min-height:260px;
+  border-radius:26px;
+  overflow:hidden;
+  background:
+    linear-gradient(180deg,rgba(0,0,0,.1),rgba(0,0,0,.28)),
+    radial-gradient(circle at 50% 20%, rgba(255,255,255,.55), transparent 20%),
+    linear-gradient(180deg,#6bb9ff 0%,#2f5a8e 45%,#13253d 100%);
+  display:flex;align-items:flex-end;padding:16px;
+}
+.scene .sun{position:absolute;top:26px;right:26px;width:74px;height:74px;border-radius:50%;background:radial-gradient(circle,#fff8be 0%,#ffd972 42%,rgba(255,217,114,.2) 72%,transparent 73%);filter:blur(.2px)}
+.scene .mountains,.scene .mountains:before,.scene .mountains:after{
+  content:"";position:absolute;left:0;right:0;bottom:0;height:46%;
+  background:linear-gradient(180deg,transparent 0%, transparent 35%, #18304a 35%, #18304a 100%);
+  clip-path:polygon(0 100%,0 62%,16% 42%,25% 57%,36% 25%,47% 60%,57% 35%,68% 55%,81% 29%,100% 62%,100% 100%);
+}
+.scene .mountains:before{height:57%;bottom:-18px;background:#22415f;clip-path:polygon(0 100%,0 58%,10% 50%,22% 23%,33% 51%,46% 18%,57% 47%,69% 24%,83% 54%,95% 33%,100% 45%,100% 100%)}
+.scene .mountains:after{height:34%;bottom:-18px;background:#0d1c2f;clip-path:polygon(0 100%,0 68%,14% 54%,29% 73%,40% 50%,53% 70%,70% 47%,85% 69%,100% 55%,100% 100%)}
+.scene-card{
+  position:relative;z-index:1;width:100%;
+  display:flex;justify-content:space-between;align-items:flex-end;gap:12px;
+  background:rgba(8,16,28,.32);border:1px solid rgba(255,255,255,.12);
+  border-radius:24px;padding:16px;
+}
+.scene-place{font-size:13px;color:#d9eaff;margin-bottom:4px}
+.scene-temp{font-size:48px;font-weight:300;line-height:1}
+.scene-desc{color:var(--muted);margin-top:6px}
+.scene-icon{font-size:44px}
+.apps-grid{
+  padding:18px;
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:12px;
+}
+.app-card{
+  position:relative;
+  text-align:left;
+  min-height:126px;
+  border-radius:24px;
+  padding:15px;
+  background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.08));
+  border:1px solid rgba(255,255,255,.11);
+  overflow:hidden;
+}
+.app-card:before{
+  content:"";position:absolute;right:-20px;top:-20px;width:90px;height:90px;border-radius:50%;background:rgba(255,255,255,.10)
+}
+.app-icon{font-size:26px;width:52px;height:52px;display:grid;place-items:center;border-radius:16px;background:rgba(0,0,0,.18);margin-bottom:10px}
+.app-card strong{display:block;font-size:16px}
+.app-card small{display:block;color:var(--muted);font-size:12px;margin-top:4px}
+.app-card.spotify{background:linear-gradient(140deg,#133d2d,#1ed76055)}
+.app-card.youtube{background:linear-gradient(140deg,#4b1414,#ff3b3055)}
+.app-card.radio{background:linear-gradient(140deg,#2d2151,#a886ff55)}
+.app-card.browser{background:linear-gradient(140deg,#183d58,#43d7ff55)}
+.stack{display:grid;gap:14px;min-height:0}
+.small-card{padding:18px;border-radius:24px;background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.06));border:1px solid var(--line);box-shadow:var(--shadow)}
+.small-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+.small-head h2{margin:0;font-size:18px}
+.small-head p{margin:2px 0 0;color:var(--muted);font-size:12px}
+.forecast-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.weather-day{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.09);border-radius:18px;padding:12px;text-align:center}
+.weather-day .wicon{font-size:24px;margin:6px 0}
+.weather-day .wtemp{font-size:22px;font-weight:600}
+.shortcut-list{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.shortcut-card{padding:12px;border-radius:18px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.08);text-align:left}
+.shortcut-card strong{display:block}
+.shortcut-card span{display:block;color:var(--muted);font-size:12px;margin-top:4px}
+.timer-wrap{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center}
+.timer-ring{width:102px;height:102px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--accent) var(--timerP,0%), rgba(255,255,255,.12) 0);padding:8px}
+.timer-inner{width:100%;height:100%;border-radius:50%;background:#0b1624;display:grid;place-items:center;font-size:20px;font-weight:700}
+.footerbar{padding:10px 14px;font-size:13px;color:var(--muted)}
+.footer-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.modal{position:fixed;inset:0;background:rgba(4,8,14,.68);display:none;align-items:center;justify-content:center;padding:22px;z-index:40}
+.modal.show{display:flex}
+.modal-card{width:min(720px,100%);max-height:92vh;overflow:auto;background:linear-gradient(180deg,rgba(13,22,35,.96),rgba(10,18,29,.96));border:1px solid var(--line);border-radius:28px;padding:18px;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+.modal-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.modal-top h3{margin:0;font-size:24px}
+.section{padding:14px 0;border-top:1px solid rgba(255,255,255,.08)}
+.section:first-of-type{border-top:0;padding-top:0}
+.form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+input,select{width:100%;padding:12px 14px;border-radius:16px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.07);color:#fff}
+.range-row{display:flex;gap:12px;align-items:center}
+.range-row input[type=range]{padding:0;background:transparent;border:0}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.note{font-size:12px;color:var(--muted);line-height:1.5}
+.status-dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--good);margin-right:8px}
+#shade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .2s;z-index:35}
+.night body,.night-mode{filter:saturate(.76)}
+.night .scene{filter:brightness(.7) saturate(.7)}
+.night .glass,.night .small-card,.night .topbar,.night .footerbar{background:rgba(9,12,17,.76)}
+@media (max-width:950px){
+  .layout{grid-template-columns:1fr}
+  .right-col{grid-template-rows:auto auto auto}
+}
+@media (max-height:640px){
+  .app-shell{padding:10px;gap:10px}
+  .hero{padding:16px}
+  .apps-grid{padding:14px}
+  .app-card{min-height:108px}
+  .clock{font-size:clamp(54px,8vw,90px)}
+}
+@media(max-width:950px){.app-shell{height:100vh;grid-template-rows:auto minmax(0,1fr) auto;gap:8px;padding:8px}.layout{display:block;overflow:auto}.left-col,.right-col{display:block}.hero{min-height:190px;grid-template-columns:1fr 1fr;padding:12px}.scene{min-height:160px}.quick-row{display:none}.apps-grid{margin-top:8px;padding:8px;gap:8px}.app-card{min-height:90px;padding:9px}.app-icon{width:36px;height:36px;margin-bottom:5px}.right-col .small-card{margin-top:8px}.topbar,.footerbar{padding:6px 10px}.topbar .pill,.brand p{display:none}.clock{font-size:clamp(42px,9vw,80px)}.date{font-size:16px}.hero .actions button{padding:6px 9px;font-size:12px;min-height:34px}.scene-card{padding:9px}.scene-temp{font-size:36px}.scene-icon{font-size:32px}.small-card{padding:12px}.brand-badge{width:32px;height:32px}.topbar button{min-height:35px;padding:6px 12px}} .app-icon svg{width:30px;height:30px}.alarm-active{background:#a92835!important} .night{background:#070a10} </style>
+</head>
+<body>
+<div id="shade"></div>
+<div class="app-shell" id="appShell">
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-badge">✦</div>
+      <div>
+        <h1>Smart Display</h1>
+        <p>Touch dashboard for kiosk mode</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <div class="pill" id="netPill">Online smart home view</div>
+      <button onclick="openModal('settingsModal')">⚙ Settings</button>
+    </div>
+  </div>
+
+  <div class="layout">
+    <div class="left-col">
+      <section class="glass hero">
+        <div class="hero-text">
+          <div>
+            <div class="clock" id="clock">--:--</div>
+            <div class="date" id="date">Loading date</div>
+            <div class="greeting" id="greeting">Good day</div>
+            <div class="quick-row">
+              <div class="control-pill"><span>📍</span><strong id="place">Wick</strong></div>
+              <div class="control-pill"><span>🔆</span><strong id="dimLabel">Brightness 0%</strong></div>
+              <div class="control-pill"><span>🔔</span><strong id="statusText">Ready</strong></div>
+            </div>
+          </div>
+          <div class="actions">
+            <button onclick="openModal('weatherModal')">Weather details</button>
+            <button onclick="openModal('timerModal')">Start timer</button>
+            <button onclick="toggleNight()">Night mode</button>
+          </div>
+        </div>
+        <div class="scene">
+          <div class="sun"></div>
+          <div class="mountains"></div>
+          <div class="scene-card">
+            <div>
+              <div class="scene-place">Current weather</div>
+              <div class="scene-temp" id="temp">--°</div>
+              <div class="scene-desc"><span id="weatherIconText">☁</span> <span id="condition">Loading weather</span></div>
+            </div>
+            <div class="scene-icon" id="weatherIcon">☁</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="glass apps-grid">
+        <button class="app-card spotify" onclick="launchApp('Spotify','spotify://','https://open.spotify.com/')">
+          <div class="app-icon"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="15" fill="#1ed760"/><g stroke="#10291c" stroke-width="2.6" fill="none" stroke-linecap="round"><path d="M7 12Q17 8 25 14"/><path d="M9 17Q17 14 23 19"/><path d="M11 22Q17 19 21 23"/></g></svg></div>
+          <strong>Spotify</strong>
+          <small>Open installed app</small>
+        </button>
+        <button class="app-card youtube" onclick="launchApp('YouTube','vnd.youtube://','https://m.youtube.com/')">
+          <div class="app-icon"><svg viewBox="0 0 32 32"><rect x="1" y="6" width="30" height="20" rx="6" fill="#ff0033"/><path d="M13 11L23 16 13 21Z" fill="white"/></svg></div>
+          <strong>YouTube</strong>
+          <small>Videos and music</small>
+        </button>
+        <button class="app-card radio" onclick="launchApp('Radio','bbcsounds://','https://www.bbc.co.uk/sounds')">
+          <div class="app-icon">📻</div>
+          <strong>BBC Sounds</strong>
+          <small>Radio and podcasts</small>
+        </button>
+        <button class="app-card browser" onclick="openModal('appsModal')">
+          <div class="app-icon">▦</div>
+          <strong>More Apps</strong>
+          <small>Custom shortcuts</small>
+        </button>
+      </section>
+    </div>
+
+    <div class="right-col">
+      <div class="stack">
+        <section class="small-card">
+          <div class="small-head">
+            <div>
+              <h2>Forecast</h2>
+              <p>Next 4 days</p>
+            </div>
+            <button onclick="openModal('weatherModal')">Open</button>
+          </div>
+          <div class="forecast-grid" id="forecastGrid">
+            <div class="weather-day">Loading…</div>
+          </div>
+        </section>
+
+        <section class="small-card">
+          <div class="small-head">
+            <div>
+              <h2>Quick shortcuts</h2>
+              <p>Fast access</p>
+            </div>
+          </div>
+          <div class="shortcut-list" id="shortcutList"></div>
+        </section>
+      </div>
+
+      <section class="small-card">
+        <div class="small-head">
+          <div>
+            <h2>Timer</h2>
+            <p>Tap to start a quick countdown</p>
+          </div>
+          <button onclick="openModal('timerModal')">Set</button>
+        </div>
+        <div class="timer-wrap">
+          <div>
+            <div style="font-size:34px;font-weight:700" id="timerReadout">00:00</div>
+            <div class="note" id="timerState">No timer running.</div>
+          </div>
+          <div class="timer-ring" id="timerRing" style="--timerP:0%"><div class="timer-inner" id="timerMini">0m</div></div>
+        </div>
+      </section>
+
+      <section class="small-card">
+        <div class="small-head">
+          <div>
+            <h2>Now playing</h2>
+            <p>Local audio player</p>
+          </div>
+          <button onclick="document.getElementById('audioFile').click()">Load</button>
+        </div>
+        <input id="audioFile" type="file" accept="audio/*" style="display:none">
+        <div id="songTitle" style="font-size:18px;font-weight:600">No track loaded</div>
+        <div class="note" style="margin-top:6px" id="songHint">Choose a song file from the device.</div>
+        <div class="actions" style="margin-top:12px">
+          <button onclick="playAudio()">Play</button>
+          <button onclick="pauseAudio()">Pause</button>
+          <button onclick="stopAudio()">Stop</button>
+        </div>
+        <audio id="player"></audio>
+      </section>
+    </div>
+  </div>
+
+  <div class="footerbar">
+    <div><span class="status-dot"></span><span id="footerStatus">Ready for kiosk mode</span></div>
+    <div class="footer-actions">
+      <span id="footerClock">--:--</span>
+      <button onclick="location.reload()">Refresh</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="ringModal"><div class="modal-card alarm-active"><h3>Alarm ringing</h3><p id="ringMessage">Time is up!</p><button onclick="dismissAlarm()">Stop alarm</button></div></div><div class="modal" id="weatherModal">
+  <div class="modal-card">
+    <div class="modal-top">
+      <h3>Weather</h3>
+      <button onclick="closeModal('weatherModal')">Close</button>
+    </div>
+    <div class="section">
+      <div id="weatherDetail">Loading forecast…</div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="timerModal">
+  <div class="modal-card">
+    <div class="modal-top">
+      <h3>Timer</h3>
+      <button onclick="closeModal('timerModal')">Close</button>
+    </div>
+    <div class="section">
+      <div class="form-grid">
+        <div>
+          <label for="minutes">Minutes</label>
+          <input id="minutes" type="number" min="1" max="180" value="15">
+        </div>
+        <div>
+          <label for="seconds">Seconds</label>
+          <input id="seconds" type="number" min="0" max="59" value="0">
+        </div>
+      </div>
+      <div class="actions" style="margin-top:14px">
+        <button onclick="startTimer()">Start timer</button>
+        <button onclick="stopTimer()">Stop</button><button onclick="testAlarm()">Test sound</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="appsModal">
+  <div class="modal-card">
+    <div class="modal-top">
+      <h3>Apps & shortcuts</h3>
+      <button onclick="closeModal('appsModal')">Close</button>
+    </div>
+    <div class="section">
+      <div class="actions" style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px">
+        <button onclick="launchApp('Spotify','spotify://','https://open.spotify.com/')">Spotify</button>
+        <button onclick="launchApp('YouTube','vnd.youtube://','https://m.youtube.com/')">YouTube</button>
+        <button onclick="launchApp('BBC Sounds','bbcsounds://','https://www.bbc.co.uk/sounds')">BBC Sounds</button>
+        <button onclick="launchUrl('https://www.google.com')">Browser</button>
+        <button onclick="launchUrl(store.get('app1url','https://calendar.google.com'))">Custom App 1</button>
+        <button onclick="launchUrl(store.get('app2url','https://news.google.com'))">Custom App 2</button>
+      </div>
+      <p class="note" style="margin-top:14px">Native app launch requires the app to be installed and external app launching enabled in Fully Kiosk.</p>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="settingsModal">
+  <div class="modal-card">
+    <div class="modal-top">
+      <h3>Settings</h3>
+      <button onclick="closeModal('settingsModal')">Close</button>
+    </div>
+    <div class="section">
+      <div class="form-grid">
+        <div>
+          <label for="city">Weather location</label>
+          <input id="city" placeholder="Wick, UK">
+        </div>
+        <div>
+          <label for="greetName">Display label</label>
+          <input id="greetName" placeholder="Home">
+        </div>
+      </div>
+    </div>
+    <div class="section">
+      <label>Screen dimming</label>
+      <div class="range-row">
+        <input id="dim" type="range" min="0" max="80" value="0">
+        <span id="dimVal">0%</span>
+      </div>
+    </div>
+    <div class="section">
+      <div class="form-grid">
+        <div>
+          <label for="app1name">Shortcut 1 name</label>
+          <input id="app1name" placeholder="Calendar">
+        </div>
+        <div>
+          <label for="app1url">Shortcut 1 URL</label>
+          <input id="app1url" placeholder="https://...">
+        </div>
+        <div>
+          <label for="app2name">Shortcut 2 name</label>
+          <input id="app2name" placeholder="News">
+        </div>
+        <div>
+          <label for="app2url">Shortcut 2 URL</label>
+          <input id="app2url" placeholder="https://...">
+        </div>
+        <div>
+          <label for="app3name">Shortcut 3 name</label>
+          <input id="app3name" placeholder="Home Assistant">
+        </div>
+        <div>
+          <label for="app3url">Shortcut 3 URL</label>
+          <input id="app3url" placeholder="https://...">
+        </div>
+      </div>
+      <div class="actions" style="margin-top:14px">
+        <button onclick="saveSettings()">Save settings</button>
+        <button onclick="toggleNight()">Toggle night mode</button>
+      </div>
+      <p class="note" style="margin-top:14px">This page is designed to look and feel like an app in Fully Kiosk Browser. Whether a shortcut opens a native app depends on the device and installed apps.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const store={get:function(k,d){try{var v=localStorage.getItem('sd_'+k);return v===null?d:JSON.parse(v);}catch(e){return d;}},set:function(k,v){try{localStorage.setItem('sd_'+k,JSON.stringify(v));}catch(e){}}};
+let timerEnd=0,timerTotal=0,timerTick=null,audioUrl='',alarmCtx=null;
+const codeMap={0:['Clear sky','☀'],1:['Mainly clear','🌤'],2:['Partly cloudy','⛅'],3:['Overcast','☁'],45:['Fog','🌫'],48:['Depositing rime fog','🌫'],51:['Light drizzle','🌦'],53:['Drizzle','🌦'],55:['Dense drizzle','🌧'],56:['Freezing drizzle','🌧'],57:['Freezing drizzle','🌧'],61:['Slight rain','🌦'],63:['Rain','🌧'],65:['Heavy rain','🌧'],66:['Freezing rain','🌧'],67:['Freezing rain','🌧'],71:['Slight snow','🌨'],73:['Snow','🌨'],75:['Heavy snow','❄'],77:['Snow grains','❄'],80:['Rain showers','🌦'],81:['Rain showers','🌧'],82:['Violent showers','⛈'],85:['Snow showers','🌨'],86:['Heavy snow showers','❄'],95:['Thunderstorm','⛈'],96:['Storm and hail','⛈'],99:['Storm and hail','⛈']};
+
+function updateClock(){
+  const d=new Date();
+  $('clock').textContent=d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+  $('footerClock').textContent=d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+  $('date').textContent=d.toLocaleDateString([], {weekday:'long', day:'numeric', month:'long'});
+  const h=d.getHours();
+  let greet=h<5?'Good night':h<12?'Good morning':h<18?'Good afternoon':'Good evening';
+  const name=store.get('greetName','');
+  $('greeting').textContent=name?`${greet}, ${name}`:greet;
+}
+function setStatus(msg){$('statusText').textContent=msg;$('footerStatus').textContent=msg}
+function weatherCodeData(c){return codeMap[c]||['Weather','☁']}
+async function geocode(place){
+  const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&name='+encodeURIComponent(place));
+  const j=await r.json();
+  if(!j.results||!j.results[0]) throw new Error('Location not found');
+  return j.results[0];
+}
+async function loadWeather(){
+  const locName=store.get('city','Wick');
+  $('place').textContent=locName;
+  try{
+    const loc=await geocode(locName);
+    $('place').textContent=loc.name;
+    const url=`https://api.open-meteo.com/v1/forecast?latitude=${loc.latitude}&longitude=${loc.longitude}&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min&forecast_days=5&timezone=auto`;
+    const res=await fetch(url); const data=await res.json();
+    const current=data.current||{}; const [desc,icon]=weatherCodeData(current.weather_code);
+    $('temp').textContent=Math.round(current.temperature_2m)+'°';
+    $('condition').textContent=desc;
+    $('weatherIcon').textContent=icon;
+    $('weatherIconText').textContent=icon;
+    const days=(data.daily&&data.daily.time)||[];
+    let fg='';
+    for(let i=1;i<Math.min(days.length,5);i++){
+      const day=new Date(days[i]); const [dsc,ic]=weatherCodeData(data.daily.weather_code[i]);
+      fg+=`<div class="weather-day"><div>${day.toLocaleDateString([], {weekday:'short'})}</div><div class="wicon">${ic}</div><div class="wtemp">${Math.round(data.daily.temperature_2m_max[i])}°</div><div style="font-size:12px;color:var(--muted)">${dsc}</div></div>`;
+    }
+    $('forecastGrid').innerHTML=fg||'<div class="weather-day">No forecast</div>';
+    $('weatherDetail').innerHTML=`<div style="font-size:40px;font-weight:300">${Math.round(current.temperature_2m)}° ${icon}</div><div style="font-size:20px;margin-top:6px">${desc}</div><div class="note" style="margin-top:12px">${loc.name}${loc.country?`, ${loc.country}`:''}</div><div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:18px">${days.slice(1,5).map((t,i)=>{const day=new Date(days[i+1]); const [dsc2,ic2]=weatherCodeData(data.daily.weather_code[i+1]); return `<div class="shortcut-card"><strong>${day.toLocaleDateString([], {weekday:'long'})}</strong><span>${ic2} ${dsc2}</span><span>High ${Math.round(data.daily.temperature_2m_max[i+1])}° • Low ${Math.round(data.daily.temperature_2m_min[i+1])}°</span></div>`}).join('')}</div>`;
+    setStatus('Ready');
+  }catch(e){
+    $('condition').textContent='Weather unavailable';
+    $('weatherDetail').innerHTML='<div class="note">Could not load weather right now.</div>';
+    setStatus('Weather offline');
+  }
+}
+function renderShortcuts(){var root=$('shortcutList');root.innerHTML='';[1,2,3].forEach(function(i){var names=['Calendar','News','Home Assistant'],urls=['https://calendar.google.com','https://news.google.com','https://www.home-assistant.io'];var b=document.createElement('button');b.className='shortcut-card';b.textContent=store.get('app'+i+'name',names[i-1])||names[i-1];b.onclick=function(){var url=store.get('app'+i+'url',urls[i-1]);if(/^https?:\/\//i.test(url))launchUrl(url);};root.appendChild(b);});}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+function launchUrl(url){ window.location.href=url; }
+function launchApp(name,scheme,fallback){
+ var packages={'Spotify':'com.spotify.music','YouTube':'com.google.android.youtube','Radio':'bbc.sounds','BBC Sounds':'bbc.sounds'};
+ var pkg=packages[name];
+ try{if(window.fully&&typeof fully.startApplication==='function'&&pkg){fully.startApplication(pkg);setStatus('Opening '+name);return;}}catch(e){}
+ setStatus('Opening '+name+' app');if(pkg&&/Android/i.test(navigator.userAgent)){location.href='intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package='+pkg+';end';}else location.href=scheme;
+}
+function openModal(id){ $(id).classList.add('show'); }
+function closeModal(id){ $(id).classList.remove('show'); }
+function toggleNight(force){
+  const on=typeof force==='boolean'?force:!document.body.classList.contains('night');
+  document.body.classList.toggle('night',on);
+  store.set('night',on);
+}
+function setDim(v){ $('shade').style.opacity=(Number(v)||0)/100; $('dimVal').textContent=v+'%'; $('dimLabel').textContent='Brightness '+v+'%'; store.set('dim',Number(v)||0) }
+function saveSettings(){
+  ['city','greetName','app1name','app1url','app2name','app2url','app3name','app3url'].forEach(id=>store.set(id,$(id).value.trim()));
+  loadWeather(); renderShortcuts(); closeModal('settingsModal'); setStatus('Settings saved');
+}
+function formatTimeLeft(ms){const total=Math.max(0,Math.floor(ms/1000));const m=Math.floor(total/60);const s=total%60;return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`}
+function updateTimerUI(){
+  const remain=Math.max(0,timerEnd-Date.now());
+  $('timerReadout').textContent=formatTimeLeft(remain);
+  $('timerMini').textContent=(Math.max(0, Math.ceil(remain/60000)) || 0) + 'm';
+  const p=timerTotal?Math.max(0,Math.min(100,100-(remain/timerTotal*100))):0;
+  $('timerRing').style.setProperty('--timerP',p+'%');
+  $('timerState').textContent=remain>0?'Timer running.':'No timer running.';
+}
+var alarmRepeat=null;
+function unlockSound(){
+ try{var C=window.AudioContext||window.webkitAudioContext;if(!C)return;alarmCtx=alarmCtx||new C();if(alarmCtx.state==='suspended')alarmCtx.resume();}catch(e){setStatus('Audio unavailable');}
+}
+document.addEventListener('touchstart',unlockSound,{passive:true});
+document.addEventListener('click',unlockSound);
+function beep(){
+ try{if(!alarmCtx)return;var now=alarmCtx.currentTime;[0,.26,.52].forEach(function(t){var o=alarmCtx.createOscillator(),g=alarmCtx.createGain();o.type='sine';o.frequency.value=950;o.connect(g);g.connect(alarmCtx.destination);g.gain.setValueAtTime(.001,now+t);g.gain.linearRampToValueAtTime(.65,now+t+.02);g.gain.exponentialRampToValueAtTime(.001,now+t+.23);o.start(now+t);o.stop(now+t+.24);});}catch(e){}
+}
+function ringAlarm(message){clearInterval(alarmRepeat);$('ringMessage').textContent=message;openModal('ringModal');setStatus('Alarm ringing');beep();alarmRepeat=setInterval(beep,1500);}
+function dismissAlarm(){clearInterval(alarmRepeat);alarmRepeat=null;closeModal('ringModal');setStatus('Ready');}
+function testAlarm(){unlockSound();setTimeout(function(){ringAlarm('Sound test');},100);}
+function checkTimer(){if(!timerEnd)return;updateTimerUI();if(Date.now()>=timerEnd){clearInterval(timerTick);timerTick=null;timerEnd=0;timerTotal=0;store.set('timerEnd',0);$('timerState').textContent='Timer finished';ringAlarm('Your timer has finished.');}}
+function startTimer(){unlockSound();var mins=Math.max(0,parseInt($('minutes').value||0,10)),secs=Math.max(0,parseInt($('seconds').value||0,10));var total=(mins*60+secs)*1000;if(!total)return;timerTotal=total;timerEnd=Date.now()+total;store.set('timerEnd',timerEnd);store.set('timerTotal',timerTotal);clearInterval(timerTick);timerTick=setInterval(checkTimer,250);updateTimerUI();closeModal('timerModal');setStatus('Timer running');}
+function stopTimer(){timerEnd=0;timerTotal=0;clearInterval(timerTick);timerTick=null;store.set('timerEnd',0);store.set('timerTotal',0);dismissAlarm();updateTimerUI();}
+function restoreTimer(){timerEnd=Number(store.get('timerEnd',0)||0);timerTotal=Number(store.get('timerTotal',0)||0);if(timerEnd){timerTick=setInterval(checkTimer,250);checkTimer();}else updateTimerUI();}
+document.addEventListener('visibilitychange',checkTimer);
+window.addEventListener('focus',checkTimer);
+function playAudio(){ $('player').play().catch(()=>{}); }
+function pauseAudio(){ $('player').pause(); }
+function stopAudio(){ $('player').pause(); $('player').currentTime=0; }
+$('audioFile').addEventListener('change',e=>{const f=e.target.files[0]; if(!f) return; if(audioUrl) URL.revokeObjectURL(audioUrl); audioUrl=URL.createObjectURL(f); $('player').src=audioUrl; $('songTitle').textContent=f.name.replace(/\.[^.]+$/,''); $('songHint').textContent='Ready to play'; playAudio();});
+$('dim').addEventListener('input',e=>setDim(e.target.value));
+window.addEventListener('online',()=>$('netPill').textContent='Online smart home view');
+window.addEventListener('offline',()=>$('netPill').textContent='Offline mode');
+function init(){
+  $('city').value=store.get('city','Wick');
+  $('greetName').value=store.get('greetName','');
+  $('app1name').value=store.get('app1name','Calendar');
+  $('app1url').value=store.get('app1url','https://calendar.google.com');
+  $('app2name').value=store.get('app2name','News');
+  $('app2url').value=store.get('app2url','https://news.google.com');
+  $('app3name').value=store.get('app3name','Home Assistant');
+  $('app3url').value=store.get('app3url','https://www.home-assistant.io');
+  const dim=Number(store.get('dim',0)||0); $('dim').value=dim; setDim(dim);
+  toggleNight(!!store.get('night',false));
+  updateClock(); setInterval(updateClock,1000);
+  renderShortcuts(); loadWeather(); setInterval(loadWeather,900000);
+  restoreTimer();
+}
+init();
+</script>
+</body>
+</html>
