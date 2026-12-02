@@ -54,8 +54,8 @@ a{color:#bfe7ff}
   gap:14px;
 }
 .topbar,.footerbar,.glass,.mini,.app-card,.scene,.modal-card,.control-pill,.shortcut-card,.small-card,.weather-day,.timer-ring{
-  backdrop-filter: blur(18px) saturate(1.2);
-  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
 }
 .topbar,.footerbar{
   display:flex;
@@ -231,7 +231,17 @@ input,select{width:100%;padding:12px 14px;border-radius:16px;border:1px solid rg
   .app-card{min-height:108px}
   .clock{font-size:clamp(54px,8vw,90px)}
 }
-@media(max-width:950px){.app-shell{height:100vh;grid-template-rows:auto minmax(0,1fr) auto;gap:8px;padding:8px}.layout{display:block;overflow:auto}.left-col,.right-col{display:block}.hero{min-height:190px;grid-template-columns:1fr 1fr;padding:12px}.scene{min-height:160px}.quick-row{display:none}.apps-grid{margin-top:8px;padding:8px;gap:8px}.app-card{min-height:90px;padding:9px}.app-icon{width:36px;height:36px;margin-bottom:5px}.right-col .small-card{margin-top:8px}.topbar,.footerbar{padding:6px 10px}.topbar .pill,.brand p{display:none}.clock{font-size:clamp(42px,9vw,80px)}.date{font-size:16px}.hero .actions button{padding:6px 9px;font-size:12px;min-height:34px}.scene-card{padding:9px}.scene-temp{font-size:36px}.scene-icon{font-size:32px}.small-card{padding:12px}.brand-badge{width:32px;height:32px}.topbar button{min-height:35px;padding:6px 12px}} .app-icon svg{width:30px;height:30px}.alarm-active{background:#a92835!important} .night{background:#070a10} #spArt{width:100px;height:100px;object-fit:cover;border-radius:14px;background:#24332d}.sp-row{display:flex;gap:12px;align-items:center}.sp-list{display:grid;gap:5px;margin-top:12px}.sp-track{display:flex;align-items:center;text-align:left;gap:10px;width:100%}.sp-track img{width:40px;height:40px;border-radius:6px;object-fit:cover}.sp-track span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}.sp-green{background:#1ed760;color:#092113;font-weight:bold}#spStatus{white-space:normal;overflow-wrap:anywhere}</style>
+@media(max-width:950px){.app-shell{height:100vh;grid-template-rows:auto minmax(0,1fr) auto;gap:8px;padding:8px}.layout{display:block;overflow:auto}.left-col,.right-col{display:block}.hero{min-height:190px;grid-template-columns:1fr 1fr;padding:12px}.scene{min-height:160px}.quick-row{display:none}.apps-grid{margin-top:8px;padding:8px;gap:8px}.app-card{min-height:90px;padding:9px}.app-icon{width:36px;height:36px;margin-bottom:5px}.right-col .small-card{margin-top:8px}.topbar,.footerbar{padding:6px 10px}.topbar .pill,.brand p{display:none}.clock{font-size:clamp(42px,9vw,80px)}.date{font-size:16px}.hero .actions button{padding:6px 9px;font-size:12px;min-height:34px}.scene-card{padding:9px}.scene-temp{font-size:36px}.scene-icon{font-size:32px}.small-card{padding:12px}.brand-badge{width:32px;height:32px}.topbar button{min-height:35px;padding:6px 12px}} .app-icon svg{width:30px;height:30px}.alarm-active{background:#a92835!important} .night{background:#070a10} #spArt{width:100px;height:100px;object-fit:cover;border-radius:14px;background:#24332d}.sp-row{display:flex;gap:12px;align-items:center}.sp-list{display:grid;gap:5px;margin-top:12px}.sp-track{display:flex;align-items:center;text-align:left;gap:10px;width:100%}.sp-track img{width:40px;height:40px;border-radius:6px;object-fit:cover}.sp-track span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}.sp-green{background:#1ed760;color:#092113;font-weight:bold}#spStatus{white-space:normal;overflow-wrap:anywhere}/* Lightweight kiosk design: opaque surfaces, no expensive blur or animated layers. */
+:root{--text:#f6f8fc;--muted:#c2cddd;--line:#304153;--panel:#203044;--panel-2:#223449;--shadow:none;--radius:20px}
+body{background:#101c2b;font-family:system-ui,Arial,sans-serif}
+.topbar,.footerbar,.glass,.small-card,.app-card,.scene,.modal-card,.control-pill,.shortcut-card,.weather-day,.timer-ring{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none}
+.topbar,.footerbar{background:#172638}.glass,.small-card{background:#192a3d}.modal-card{background:#162435}.clock{font-weight:400;font-variant-numeric:tabular-nums;letter-spacing:-.055em}
+.hero{background:linear-gradient(115deg,#213952,#17263b)}.hero:before,.app-card:before{display:none}.scene{background:linear-gradient(165deg,#7db5dc,#335d8b 55%,#152a42)}.scene-card{background:#13263cdd}.scene .sun{filter:none}
+.app-card.spotify{background:#153c2e;border-color:#32694a}.app-card.youtube{background:#44252e;border-color:#75404a}.app-card.radio{background:#34294e;border-color:#5d4a80}.app-card.browser{background:#23445d;border-color:#38657e}.app-icon{background:#101b2b44}.app-card strong{font-weight:650}.app-card small{color:#d0d9e5}
+.night .scene{filter:none;background:#172537}.night .glass,.night .small-card,.night .topbar,.night .footerbar{background:#111925}.night .scene .sun{display:none}
+@media(max-width:950px) and (orientation:landscape){.app-shell{padding:7px 10px;gap:6px}.topbar,.footerbar{border-radius:14px}.layout{overflow:auto}.hero{min-height:0;height:clamp(140px,45vh,225px);border-radius:19px;grid-template-columns:1.2fr .8fr;gap:10px}.scene{min-height:0;padding:8px;border-radius:14px}.scene .sun{width:54px;height:54px;top:10px;right:15px}.clock{font-size:clamp(48px,11vw,96px)}.greeting{font-size:13px;margin-top:4px}.date{margin-top:4px}.hero .actions{gap:5px}.hero .actions button{min-height:36px}.apps-grid{padding:7px;margin-top:7px;border-radius:17px}.app-card{min-height:76px;border-radius:13px;padding:8px}.app-icon{width:33px;height:33px;margin-bottom:4px}.app-card small{font-size:10px}.app-card strong{font-size:14px}.right-col{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.right-col .small-card{margin-top:0}.right-col .stack{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px}.forecast-grid{gap:4px}.weather-day{padding:7px}.shortcut-list{gap:4px}.shortcut-card{padding:8px}.footerbar{font-size:11px}.footerbar button{min-height:28px;padding:4px 9px}.modal{padding:7px}.modal-card{max-height:96vh;padding:12px;border-radius:18px}}
+@media(max-height:400px) and (orientation:landscape){.hero{height:48vh}.scene-desc{font-size:12px}.hero .actions button{font-size:11px;min-height:30px}.date{font-size:14px}.app-card small{display:none}.app-card{min-height:66px}.brand h1{font-size:15px}.footerbar{padding:3px 9px}.topbar{padding:4px 10px}.app-icon svg{width:26px;height:26px}}
+</style>
 </head>
 <body>
 <div id="shade"></div>
@@ -570,7 +580,7 @@ function toggleNight(force){
 function setDim(v){ $('shade').style.opacity=(Number(v)||0)/100; $('dimVal').textContent=v+'%'; $('dimLabel').textContent='Brightness '+v+'%'; store.set('dim',Number(v)||0) }
 function saveSettings(){
   ['city','greetName','app1name','app1url','app2name','app2url','app3name','app3url'].forEach(id=>store.set(id,$(id).value.trim()));
-  loadWeather(); renderShortcuts(); closeModal('settingsModal'); setStatus('Settings saved');
+  loadWeather(); renderShortcuts(); updateClock(); closeModal('settingsModal'); setStatus('Settings saved');
 }
 function formatTimeLeft(ms){const total=Math.max(0,Math.floor(ms/1000));const m=Math.floor(total/60);const s=total%60;return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`}
 function updateTimerUI(){
@@ -597,7 +607,7 @@ function checkTimer(){if(!timerEnd)return;updateTimerUI();if(Date.now()>=timerEn
 function startTimer(){unlockSound();var mins=Math.max(0,parseInt($('minutes').value||0,10)),secs=Math.max(0,parseInt($('seconds').value||0,10));var total=(mins*60+secs)*1000;if(!total)return;timerTotal=total;timerEnd=Date.now()+total;store.set('timerEnd',timerEnd);store.set('timerTotal',timerTotal);clearInterval(timerTick);timerTick=setInterval(checkTimer,250);updateTimerUI();closeModal('timerModal');setStatus('Timer running');}
 function stopTimer(){timerEnd=0;timerTotal=0;clearInterval(timerTick);timerTick=null;store.set('timerEnd',0);store.set('timerTotal',0);dismissAlarm();updateTimerUI();}
 function restoreTimer(){timerEnd=Number(store.get('timerEnd',0)||0);timerTotal=Number(store.get('timerTotal',0)||0);if(timerEnd){timerTick=setInterval(checkTimer,250);checkTimer();}else updateTimerUI();}
-document.addEventListener('visibilitychange',checkTimer);
+document.addEventListener('visibilitychange',function(){if(!document.hidden){checkTimer();updateClock();}});
 window.addEventListener('focus',checkTimer);
 function playAudio(){ $('player').play().catch(()=>{}); }
 function pauseAudio(){ $('player').pause(); }
@@ -617,7 +627,7 @@ function init(){
   $('app3url').value=store.get('app3url','https://www.home-assistant.io');
   const dim=Number(store.get('dim',0)||0); $('dim').value=dim; setDim(dim);
   toggleNight(!!store.get('night',false));
-  updateClock(); setInterval(updateClock,1000);
+  updateClock(); setInterval(updateClock,15000);
   renderShortcuts(); loadWeather(); setInterval(loadWeather,900000);
   restoreTimer();
 }
